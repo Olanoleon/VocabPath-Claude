@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { requireAuth } from "@/lib/auth";
+import { awardActivityXp, XP_PRACTICE, XP_TEST_PASS } from "@/lib/gamification";
 
 export async function GET(request: NextRequest) {
   try {
@@ -299,6 +300,13 @@ export async function POST(request: NextRequest) {
 
     // Update section progress
     let nextSectionId: string | null = null;
+    const priorProgress = await prisma.learnerSectionProgress.findUnique({
+      where: {
+        userId_sectionId: { userId: session.userId, sectionId: sectionModule.sectionId },
+      },
+      select: { testPassed: true, practiceCompleted: true },
+    });
+
     if (sectionModule.type === "test") {
       await prisma.learnerSectionProgress.upsert({
         where: {
@@ -320,6 +328,12 @@ export async function POST(request: NextRequest) {
           testPassed: passed,
         },
       });
+
+      // Award XP once per section on first pass — retaking an already-passed
+      // test still updates the score but doesn't farm XP.
+      if (passed && !priorProgress?.testPassed) {
+        await awardActivityXp(session.userId, XP_TEST_PASS);
+      }
 
       // If passed, unlock next section
       if (passed) {
@@ -396,6 +410,10 @@ export async function POST(request: NextRequest) {
           practiceCompleted: true,
         },
       });
+
+      if (!priorProgress?.practiceCompleted) {
+        await awardActivityXp(session.userId, XP_PRACTICE);
+      }
     }
 
     return NextResponse.json({

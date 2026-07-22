@@ -37,14 +37,34 @@ model User {
   accessOverride  String?                  @map("access_override")
   avatarGender    String?                  @map("avatar_gender")
   organizationId  String?                  @map("organization_id")
+  // Gamification: XP total, daily streak, and the badges a learner has earned.
+  xpTotal          Int       @default(0) @map("xp_total")
+  currentStreak    Int       @default(0) @map("current_streak")
+  longestStreak    Int       @default(0) @map("longest_streak")
+  lastActivityDate DateTime? @map("last_activity_date")
   attempts        LearnerAttempt[]
   sectionProgress LearnerSectionProgress[]
   payments        Payment[]
   organization    Organization?            @relation(fields: [organizationId], references: [id], onDelete: SetNull)
   roleMemberships UserRoleMembership[]
   loginOtps       LoginOtp[]
+  badges          LearnerBadge[]
 
   @@map("users")
+}
+
+model LearnerBadge {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  // Badge definitions (name/description/unlock rule) live in code
+  // (src/lib/gamification.ts), not the DB — this table only records which
+  // slugs a learner has earned and when.
+  slug      String
+  earnedAt  DateTime @default(now()) @map("earned_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, slug])
+  @@map("learner_badges")
 }
 
 model LoginOtp {

@@ -22,6 +22,7 @@ export default function LearningAreasPage() {
   const [loading, setLoading] = useState(true);
   const [displayName, setDisplayName] = useState("");
   const [showWelcomeToast, setShowWelcomeToast] = useState(false);
+  const [streak, setStreak] = useState(0);
 
   async function fetchAreas() {
     return loadAreasWithCache<Area[]>(async () => {
@@ -40,9 +41,10 @@ export default function LearningAreasPage() {
       setLoading(false);
     }
 
-    const [areasResult, meResult] = await Promise.allSettled([
+    const [areasResult, meResult, gamificationResult] = await Promise.allSettled([
       fetchAreas(),
       fetch("/api/auth/me"),
+      fetch("/api/learn/gamification"),
     ]);
 
     if (areasResult.status === "fulfilled") {
@@ -55,6 +57,11 @@ export default function LearningAreasPage() {
       if (me.displayName) {
         setShowWelcomeToast(true);
       }
+    }
+
+    if (gamificationResult.status === "fulfilled" && gamificationResult.value.ok) {
+      const gamification = await gamificationResult.value.json();
+      setStreak(gamification.currentStreak || 0);
     }
     setLoading(false);
   };
@@ -92,9 +99,15 @@ export default function LearningAreasPage() {
       )}
       {/* Header */}
       <div>
-        <h1 className="text-[28px] font-bold leading-none text-gray-900">
-          Areas of Knowledge
-        </h1>
+        <div className="flex items-start justify-between gap-3">
+          <h1 className="text-[28px] font-bold leading-none text-gray-900">
+            Areas of Knowledge
+          </h1>
+          <div className="flex shrink-0 items-center gap-1 rounded-full bg-gold-100 px-3 py-1.5 text-sm font-bold text-gold-700">
+            <Flame className="h-4 w-4" />
+            {streak}
+          </div>
+        </div>
         <p className="mt-1 text-xs text-gray-400">Áreas de Conocimiento</p>
         <p className="mt-2 text-sm text-gray-500">
           Explore each area to learn themed vocabulary through smaller, focused units.

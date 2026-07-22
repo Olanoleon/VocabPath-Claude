@@ -14,6 +14,7 @@ For AI/session quick bootstrap context, read `CURSOR_CONTEXT.md` first.
 - **Practice Module**: Interactive exercises (multiple choice, fill-in-the-blank) with instant feedback
 - **Unit Test**: Scored assessments with vocabulary + phonetics questions (80% to pass and unlock next section)
 - **Stats Dashboard**: Progress tracking across all sections
+- **Achievements**: XP, a daily streak, and earnable badges (first unit, streak milestones, words mastered)
 
 ### Admin Panel
 - **Unit Management**: Create, edit, reorder, and delete vocabulary sections

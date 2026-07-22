@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { requireAuth } from "@/lib/auth";
+import { awardActivityXp, XP_INTRO } from "@/lib/gamification";
 
 export async function POST(request: NextRequest) {
   try {
@@ -50,6 +51,12 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    const existingProgress = await prisma.learnerSectionProgress.findUnique({
+      where: { userId_sectionId: { userId: session.userId, sectionId } },
+      select: { introCompleted: true },
+    });
+    const isFreshIntroCompletion = type === "intro" && !existingProgress?.introCompleted;
+
     // Upsert progress
     const data: Record<string, boolean | Date> = {};
     if (type === "intro") {
@@ -75,6 +82,10 @@ export async function POST(request: NextRequest) {
       },
       update: data,
     });
+
+    if (isFreshIntroCompletion) {
+      await awardActivityXp(session.userId, XP_INTRO);
+    }
 
     return NextResponse.json(progress);
   } catch (error: unknown) {
