@@ -27,7 +27,7 @@ For AI/session quick bootstrap context, read `CURSOR_CONTEXT.md` first.
 - **Framework**: Next.js 16 (App Router, TypeScript)
 - **Database**: Neon PostgreSQL with Prisma 7 ORM
 - **Styling**: Tailwind CSS 4 (mobile-first)
-- **Auth**: iron-session (encrypted cookie sessions)
+- **Auth**: iron-session (encrypted cookie sessions); learners are passwordless (email OTP), admin roles use password + email 2FA
 - **Icons**: Lucide React
 - **Audio**: Web Speech API (text-to-speech)
 
@@ -48,7 +48,11 @@ For AI/session quick bootstrap context, read `CURSOR_CONTEXT.md` first.
    ```
    DATABASE_URL="postgresql://user:pass@host/db?sslmode=require"
    SESSION_SECRET="your-secret-at-least-32-characters"
+   RESEND_API_KEY="your-resend-api-key"
    ```
+   `RESEND_API_KEY` is required for sign-in to work at all now — learners sign in
+   with a one-time emailed code rather than a password, same as the existing
+   admin 2FA step.
 
 3. Push the database schema:
    ```bash
@@ -68,8 +72,8 @@ For AI/session quick bootstrap context, read `CURSOR_CONTEXT.md` first.
 ### Demo Accounts
 
 After seeding:
-- **Admin**: `admin` / `admin123`
-- **Learner**: `maria` / `learner123`
+- **Admin**: `admin@vocabpath.local` / `admin123` (password, then an emailed 2FA code)
+- **Learner**: `maria@vocabpath.local` — passwordless; sign-in sends a one-time code to that address
 
 ## Deployment (Railway)
 
@@ -77,6 +81,7 @@ After seeding:
 2. Set environment variables:
    - `DATABASE_URL` - Your Neon connection string
    - `SESSION_SECRET` - A random 32+ character secret
+   - `RESEND_API_KEY` - Required for login emails (learner OTP + admin 2FA)
 3. Railway will auto-detect Next.js and deploy
 
 The `railway.toml` is pre-configured with build and start commands.

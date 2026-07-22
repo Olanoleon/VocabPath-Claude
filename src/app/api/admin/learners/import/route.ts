@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import bcrypt from "bcryptjs";
 import * as XLSX from "xlsx";
 import { prisma } from "@/lib/db";
 import { requireOrgAdminOrSuperAdmin } from "@/lib/auth";
@@ -248,13 +247,13 @@ export async function POST(request: Request) {
 
       const avatarGender = parseGender(readCell(row, genderIdx));
       try {
-        const passwordHash = await bcrypt.hash(normalizedEmail, 10);
+        // Learners are passwordless (email OTP) — no password to generate.
         const createdUser = await prisma.$transaction(async (tx) => {
           const user = await tx.user.create({
             data: {
               username: normalizedEmail,
               email: normalizedEmail,
-              passwordHash,
+              passwordHash: null,
               role: "learner",
               displayName,
               avatarGender,

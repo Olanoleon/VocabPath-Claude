@@ -244,7 +244,7 @@ export default function IntroductionPage({
                 Listen
               </button>
             </div>
-            <div className="rounded-[28px] border border-gray-100 bg-white p-4 text-sm leading-relaxed text-gray-700 shadow-sm">
+            <div className="rounded-3xl border border-gray-100 bg-white p-4 text-sm leading-relaxed text-gray-700 shadow-sm">
               {renderReadingText(content.readingText)}
             </div>
           </div>
@@ -265,7 +265,7 @@ export default function IntroductionPage({
             {vocabulary.map((word) => (
               <div
                 key={word.id}
-                className="animate-fade-in rounded-[28px] border border-gray-100 bg-white p-4 shadow-sm"
+                className="animate-fade-in rounded-3xl border border-gray-100 bg-white p-4 shadow-sm"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">

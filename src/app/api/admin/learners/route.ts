@@ -101,9 +101,9 @@ export async function POST(request: NextRequest) {
     const { email, password, displayName, organizationId, avatarGender } = await request.json();
     const normalizedEmail = normalizeEmail(email);
 
-    if (!normalizedEmail || !password || !displayName) {
+    if (!normalizedEmail || !displayName) {
       return NextResponse.json(
-        { error: "E-mail, password, and display name are required" },
+        { error: "E-mail and display name are required" },
         { status: 400 }
       );
     }
@@ -153,14 +153,16 @@ export async function POST(request: NextRequest) {
         where: { email: normalizedEmail },
         select: { id: true, email: true },
       });
-      const passwordHash = await bcrypt.hash(String(password), 10);
+      // Learners are passwordless (email OTP); only set a hash if one was
+      // explicitly provided, and never clobber an existing hash on update.
+      const passwordHash = password ? await bcrypt.hash(String(password), 10) : undefined;
       const targetUser = existing
         ? await tx.user.update({
             where: { id: existing.id },
             data: {
               username: normalizedEmail,
               email: normalizedEmail,
-              passwordHash,
+              ...(passwordHash ? { passwordHash } : {}),
               displayName: String(displayName).trim(),
               avatarGender: normalizedAvatarGender,
               organizationId: targetOrgId,
@@ -171,7 +173,7 @@ export async function POST(request: NextRequest) {
             data: {
               username: normalizedEmail,
               email: normalizedEmail,
-              passwordHash,
+              passwordHash: passwordHash ?? null,
               role: "learner",
               displayName: String(displayName).trim(),
               avatarGender: normalizedAvatarGender,

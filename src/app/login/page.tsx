@@ -98,6 +98,7 @@ export default function LoginPage() {
   const [uiReady, setUiReady] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [requirePassword, setRequirePassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -145,13 +146,21 @@ export default function LoginPage() {
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify(requirePassword ? { email, password } : { email }),
       });
 
       const data = await res.json();
 
       if (!res.ok) {
         setError(data.error || "Login failed");
+        setLoading(false);
+        return;
+      }
+
+      // This account needs a password (admin roles) — reveal the field
+      // and let the user submit again with it filled in.
+      if (data.requirePassword) {
+        setRequirePassword(true);
         setLoading(false);
         return;
       }
@@ -233,7 +242,7 @@ export default function LoginPage() {
         return;
       }
 
-      router.push("/admin");
+      router.push(isAdminRole(data.role) ? "/admin" : "/learn");
       router.refresh();
     } catch {
       setVerifyError("Connection error. Please try again.");
@@ -271,6 +280,7 @@ export default function LoginPage() {
     setPendingUserId("");
     setVerifyError("");
     setPassword("");
+    setRequirePassword(false);
   }
 
   function formatRoleLabel(role: string) {
@@ -430,27 +440,32 @@ export default function LoginPage() {
               placeholder="Enter your e-mail"
               required
               autoComplete="email"
+              autoFocus
+              readOnly={requirePassword}
             />
           </div>
 
-          <div>
-            <label
-              htmlFor="password"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
-              Password
-            </label>
-            <input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-gray-50 text-gray-900 placeholder-gray-400"
-              placeholder="Enter your password"
-              required
-              autoComplete="current-password"
-            />
-          </div>
+          {requirePassword && (
+            <div>
+              <label
+                htmlFor="password"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
+                Password
+              </label>
+              <input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-gray-50 text-gray-900 placeholder-gray-400"
+                placeholder="Enter your password"
+                required
+                autoComplete="current-password"
+                autoFocus
+              />
+            </div>
+          )}
 
           {error && (
             <div className="bg-red-50 text-red-600 px-4 py-3 rounded-xl text-sm animate-scale-in">
@@ -463,12 +478,16 @@ export default function LoginPage() {
             disabled={loading}
             className="w-full bg-primary-600 text-white py-3 rounded-xl font-semibold hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {loading ? "Signing in..." : "Sign In"}
+            {loading
+              ? "Signing in..."
+              : requirePassword
+                ? "Sign In"
+                : "Continue"}
           </button>
         </form>
 
         <p className="text-center text-xs text-gray-400 mt-8">
-          Contact your administrator for account access
+          Students: enter your e-mail — we&apos;ll send a one-time code, no password needed.
         </p>
       </div>
     </div>

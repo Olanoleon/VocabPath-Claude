@@ -63,18 +63,26 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Selected role is invalid" }, { status: 400 });
     }
 
-    if (isAdminRole(membership.role)) {
-      const code = createVerificationCode(
+    const passwordVerified = Boolean(session.loginChallengePasswordVerified);
+
+    // Admin roles always need the OTP (2FA on top of the password already
+    // checked). Learner roles need it too when the account is passwordless
+    // and no factor has been proven yet — otherwise this step would let
+    // anyone log in as a learner just by knowing the email address.
+    if (isAdminRole(membership.role) || !passwordVerified) {
+      const code = await createVerificationCode(
         user.id,
-        user.username,
-        user.displayName,
         membership.role,
         membership.organizationId
       );
 
       if (!isDev2faBypassEnabled()) {
         try {
-          await sendVerificationCode(code, user.email);
+          await sendVerificationCode(
+            code,
+            user.email,
+            isAdminRole(membership.role) ? "admin" : "learner"
+          );
         } catch {
           return NextResponse.json(
             { error: "Failed to send verification email. Try again." },

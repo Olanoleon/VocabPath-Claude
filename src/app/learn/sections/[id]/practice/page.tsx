@@ -362,7 +362,7 @@ export default function PracticePage({
 
       {/* Question */}
       <div className="flex-1 px-4 py-6" key={currentIndex}>
-        <div className="animate-slide-in rounded-[28px] border border-gray-100 bg-white p-4 shadow-sm">
+        <div className="animate-slide-in rounded-3xl border border-gray-100 bg-white p-4 shadow-sm">
           <span className="inline-block bg-primary-50 text-primary-600 text-xs font-medium px-2.5 py-1 rounded-full mb-4 capitalize">
             {currentQuestion.type.replace("_", " ")}
           </span>

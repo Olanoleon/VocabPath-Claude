@@ -172,12 +172,12 @@ async function main() {
   });
   console.log("Admin user created:", admin.email);
 
-  const learnerPasswordHash = await bcrypt.hash("learner123", 10);
+  // Learners are passwordless (email OTP) — no password hash to seed.
   const learner = await prisma.user.create({
     data: {
       username: "maria@vocabpath.local",
       email: "maria@vocabpath.local",
-      passwordHash: learnerPasswordHash,
+      passwordHash: null,
       role: "learner",
       displayName: "Maria Garcia",
       organizationId: defaultOrg.id,
@@ -583,7 +583,7 @@ async function main() {
   console.log("Seed complete!");
   console.log("---");
   console.log(`Admin login:   ${SUPER_ADMIN_EMAIL} / admin123`);
-  console.log("Learner login: maria@vocabpath.local / learner123");
+  console.log("Learner login: maria@vocabpath.local (passwordless — check email for the sign-in code)");
 }
 
 main()

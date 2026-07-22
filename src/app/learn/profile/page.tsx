@@ -32,8 +32,8 @@ export default function ProfilePage() {
       <h1 className="text-[28px] font-bold leading-none text-gray-900">Profile</h1>
 
       {/* User Info */}
-      <div className="rounded-[28px] border border-gray-200 bg-white p-6 text-center shadow-sm">
-        <div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-[24px] bg-primary-100">
+      <div className="rounded-3xl border border-gray-200 bg-white p-6 text-center shadow-sm">
+        <div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-3xl bg-primary-100">
           <UserCircle className="w-12 h-12 text-primary-600" />
         </div>
         <h2 className="text-lg font-bold text-gray-900">
@@ -43,7 +43,7 @@ export default function ProfilePage() {
       </div>
 
       {/* App Info */}
-      <div className="rounded-[28px] border border-gray-200 bg-white p-4 shadow-sm">
+      <div className="rounded-3xl border border-gray-200 bg-white p-4 shadow-sm">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-600">
             <BookOpen className="w-5 h-5 text-white" />

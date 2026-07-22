@@ -62,25 +62,25 @@ export default function StatsPage() {
 
       {/* Stats Grid */}
       <div className="grid grid-cols-2 gap-3">
-        <div className="rounded-[24px] bg-primary-50 p-4">
+        <div className="rounded-3xl bg-primary-50 p-4">
           <Trophy className="w-5 h-5 text-primary-600 mb-2" />
           <p className="text-2xl font-bold text-gray-900">
             {completedSections.length}
           </p>
           <p className="text-xs text-gray-500">Sections Completed</p>
         </div>
-        <div className="rounded-[24px] bg-green-50 p-4">
+        <div className="rounded-3xl bg-success-500/10 p-4">
           <BookOpen className="w-5 h-5 text-success-500 mb-2" />
           <p className="text-2xl font-bold text-gray-900">{learnedWords}</p>
           <p className="text-xs text-gray-500">Words Learned</p>
         </div>
-        <div className="rounded-[24px] bg-yellow-50 p-4">
-          <Target className="w-5 h-5 text-warning-500 mb-2" />
+        <div className="rounded-3xl bg-gold-50 p-4">
+          <Target className="w-5 h-5 text-gold-600 mb-2" />
           <p className="text-2xl font-bold text-gray-900">{avgScore}%</p>
           <p className="text-xs text-gray-500">Average Score</p>
         </div>
-        <div className="rounded-[24px] bg-purple-50 p-4">
-          <TrendingUp className="w-5 h-5 text-purple-500 mb-2" />
+        <div className="rounded-3xl bg-primary-100 p-4">
+          <TrendingUp className="w-5 h-5 text-primary-700 mb-2" />
           <p className="text-2xl font-bold text-gray-900">
             {sections.length > 0
               ? Math.round(
@@ -99,7 +99,7 @@ export default function StatsPage() {
         {sections.map((section, idx) => (
           <div
             key={section.id}
-            className="rounded-[28px] border border-gray-200 bg-white p-4 shadow-sm"
+            className="rounded-3xl border border-gray-200 bg-white p-4 shadow-sm"
           >
             <div className="flex items-center justify-between mb-2">
               <div>

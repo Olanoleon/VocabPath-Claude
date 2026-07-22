@@ -27,7 +27,7 @@ model User {
   id              String                   @id @default(cuid())
   username        String                   @unique
   email           String                   @unique
-  passwordHash    String                   @map("password_hash")
+  passwordHash    String?                  @map("password_hash") // optional: learners are passwordless (email OTP); admin roles keep a password
   role            String                   @default("learner") // "super_admin" | "org_admin" | "learner" (legacy "admin" supported)
   displayName     String                   @map("display_name")
   createdAt       DateTime                 @default(now()) @map("created_at")
@@ -42,8 +42,26 @@ model User {
   payments        Payment[]
   organization    Organization?            @relation(fields: [organizationId], references: [id], onDelete: SetNull)
   roleMemberships UserRoleMembership[]
+  loginOtps       LoginOtp[]
 
   @@map("users")
+}
+
+model LoginOtp {
+  id             String    @id @default(cuid())
+  userId         String    @map("user_id")
+  code           String
+  // Role/org the code was issued for — a user can hold multiple role
+  // memberships, and the selected one must survive the email round-trip.
+  role           String
+  organizationId String?   @map("organization_id")
+  expiresAt      DateTime  @map("expires_at")
+  consumedAt     DateTime? @map("consumed_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("login_otps")
 }
 
 model UserRoleMembership {

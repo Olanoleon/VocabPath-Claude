@@ -1,134 +1,86 @@
 import crypto from "crypto";
+import { prisma } from "@/lib/db";
 
-interface PendingCode {
-  code: string;
-  expiresAt: number;
+const CODE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+
+export interface PendingVerification {
   userId: string;
-  username: string;
-  displayName: string;
   role: string;
   organizationId: string | null;
 }
 
-// In-memory store — codes are ephemeral (5 min TTL)
-const pendingCodes = new Map<string, PendingCode>();
-
-const CODE_TTL_MS = 5 * 60 * 1000; // 5 minutes
-
 /**
- * Generate a random 6-digit verification code for a user.
- * Overwrites any existing pending code for that user.
+ * Generate a random 6-digit login/verification code for a user and persist
+ * it (DB-backed, unlike an in-memory store, so it survives multi-instance
+ * deploys and server restarts). Does not invalidate prior pending codes —
+ * `verifyCode` only ever accepts the most recent one.
  */
-export function createVerificationCode(
+export async function createVerificationCode(
   userId: string,
-  username: string,
-  displayName: string,
   role: string,
   organizationId: string | null
-): string {
-  // Generate cryptographically random 6-digit code
+): Promise<string> {
   const code = String(crypto.randomInt(100000, 999999));
-
-  pendingCodes.set(userId, {
-    code,
-    expiresAt: Date.now() + CODE_TTL_MS,
-    userId,
-    username,
-    displayName,
-    role,
-    organizationId,
+  await prisma.loginOtp.create({
+    data: {
+      userId,
+      code,
+      role,
+      organizationId,
+      expiresAt: new Date(Date.now() + CODE_TTL_MS),
+    },
   });
-
-  // Clean up expired codes periodically
-  cleanupExpired();
-
   return code;
 }
 
 /**
- * Verify a code for a given user. Returns user info on success, null on failure.
- * Code is consumed (deleted) on successful verification.
+ * Verify a code for a given user. Returns the role/org it was issued for on
+ * success, null on failure. The code is consumed (marked used) on success.
  */
-export function verifyCode(
+export async function verifyCode(
   userId: string,
   code: string
-): {
-  userId: string;
-  username: string;
-  displayName: string;
-  role: string;
-  organizationId: string | null;
-} | null {
-  const pending = pendingCodes.get(userId);
-
+): Promise<PendingVerification | null> {
+  const pending = await prisma.loginOtp.findFirst({
+    where: { userId, code, consumedAt: null, expiresAt: { gt: new Date() } },
+    orderBy: { createdAt: "desc" },
+  });
   if (!pending) return null;
-  if (Date.now() > pending.expiresAt) {
-    pendingCodes.delete(userId);
-    return null;
-  }
-  if (pending.code !== code) return null;
 
-  // Success — consume the code
-  pendingCodes.delete(userId);
-  return {
-    userId: pending.userId,
-    username: pending.username,
-    displayName: pending.displayName,
-    role: pending.role,
-    organizationId: pending.organizationId,
-  };
+  await prisma.loginOtp.update({
+    where: { id: pending.id },
+    data: { consumedAt: new Date() },
+  });
+
+  return { userId: pending.userId, role: pending.role, organizationId: pending.organizationId };
 }
 
-export function getPendingVerification(userId: string): {
-  userId: string;
-  username: string;
-  displayName: string;
-  role: string;
-  organizationId: string | null;
-} | null {
-  const pending = pendingCodes.get(userId);
+/** Peek at the most recent still-valid pending code for a user (for resend). */
+export async function getPendingVerification(
+  userId: string
+): Promise<PendingVerification | null> {
+  const pending = await prisma.loginOtp.findFirst({
+    where: { userId, consumedAt: null, expiresAt: { gt: new Date() } },
+    orderBy: { createdAt: "desc" },
+  });
   if (!pending) return null;
-  if (Date.now() > pending.expiresAt) {
-    pendingCodes.delete(userId);
-    return null;
-  }
-  return {
-    userId: pending.userId,
-    username: pending.username,
-    displayName: pending.displayName,
-    role: pending.role,
-    organizationId: pending.organizationId,
-  };
+  return { userId: pending.userId, role: pending.role, organizationId: pending.organizationId };
 }
 
-export function consumePendingVerification(userId: string): {
-  userId: string;
-  username: string;
-  displayName: string;
-  role: string;
-  organizationId: string | null;
-} | null {
-  const pending = pendingCodes.get(userId);
+/** Consume the most recent pending code regardless of its value (dev bypass only). */
+export async function consumePendingVerification(
+  userId: string
+): Promise<PendingVerification | null> {
+  const pending = await prisma.loginOtp.findFirst({
+    where: { userId, consumedAt: null, expiresAt: { gt: new Date() } },
+    orderBy: { createdAt: "desc" },
+  });
   if (!pending) return null;
-  if (Date.now() > pending.expiresAt) {
-    pendingCodes.delete(userId);
-    return null;
-  }
-  pendingCodes.delete(userId);
-  return {
-    userId: pending.userId,
-    username: pending.username,
-    displayName: pending.displayName,
-    role: pending.role,
-    organizationId: pending.organizationId,
-  };
-}
 
-function cleanupExpired() {
-  const now = Date.now();
-  for (const [key, value] of pendingCodes) {
-    if (now > value.expiresAt) {
-      pendingCodes.delete(key);
-    }
-  }
+  await prisma.loginOtp.update({
+    where: { id: pending.id },
+    data: { consumedAt: new Date() },
+  });
+
+  return { userId: pending.userId, role: pending.role, organizationId: pending.organizationId };
 }

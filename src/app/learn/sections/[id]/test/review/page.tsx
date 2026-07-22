@@ -131,14 +131,14 @@ export default function TestReviewPage({
         )}
 
         {!apiError && !attempt && (
-          <div className="rounded-[28px] border border-gray-200 bg-white p-4 text-sm text-gray-500">
+          <div className="rounded-3xl border border-gray-200 bg-white p-4 text-sm text-gray-500">
             No completed test attempt found yet.
           </div>
         )}
 
         {attempt && (
           <>
-            <div className="rounded-[28px] border border-gray-200 bg-white p-4 shadow-sm">
+            <div className="rounded-3xl border border-gray-200 bg-white p-4 shadow-sm">
               <p className="text-xs text-gray-500">
                 Score: <span className="font-semibold text-gray-900">{Math.round(attempt.score || 0)}%</span>
               </p>
@@ -158,7 +158,7 @@ export default function TestReviewPage({
                   <div
                     key={item.answerId}
                     className={cn(
-                      "rounded-[28px] border bg-white p-4",
+                      "rounded-3xl border bg-white p-4",
                       item.isCorrect ? "border-green-200" : "border-red-200"
                     )}
                   >

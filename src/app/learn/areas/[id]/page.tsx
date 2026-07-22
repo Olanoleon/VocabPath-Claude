@@ -10,6 +10,7 @@ import {
   BookOpen,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Pill } from "@/components/ui/pill";
 import { APP_IMAGE_FALLBACK } from "@/lib/image-fallback";
 import {
   getCachedAreas,
@@ -221,7 +222,7 @@ export default function AreaLearningPathPage({
                 />
               </div>
 
-              <div className="min-w-0 rounded-[24px] border border-gray-100 bg-white p-3 shadow-sm">
+              <div className="min-w-0 rounded-3xl border border-gray-100 bg-white p-3 shadow-sm">
                 <div className="mb-2 flex items-center justify-between">
                   <span className="text-xs font-medium text-gray-600">
                     Area Progress
@@ -268,36 +269,35 @@ export default function AreaLearningPathPage({
                 className="relative animate-fade-in"
               >
                 {status === "locked" ? (
-                  <div className="relative min-h-[116px] overflow-hidden rounded-[28px] border border-primary-100 bg-primary-50/15 p-4 shadow-sm">
+                  <div className="relative min-h-[116px] rounded-3xl border border-gray-200 bg-gray-50 p-4">
                     <div className="flex items-center gap-3">
-                      <div className="h-[72px] w-[72px] shrink-0 overflow-hidden rounded-2xl bg-white ring-1 ring-primary-100">
+                      <div className="relative h-[72px] w-[72px] shrink-0 overflow-hidden rounded-2xl bg-white ring-1 ring-gray-200">
                         <img
                           src={normalizeImageSrc(section.imageUrl)}
                           alt={section.title}
-                          className="h-full w-full scale-110 object-cover object-center"
+                          className="h-full w-full scale-110 object-cover object-center opacity-50 grayscale"
                           onError={(e) => {
                             e.currentTarget.onerror = null;
                             e.currentTarget.src = IMAGE_FALLBACK_SRC;
                           }}
                         />
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <Lock className="h-5 w-5 text-gray-400" />
+                        </div>
                       </div>
                       <div className="min-w-0">
-                        <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
                           Unit {String(index + 1).padStart(2, "0")}
                         </p>
-                        <h3 className="overflow-hidden text-[20px] font-bold leading-tight text-gray-900 [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2]">
+                        <h3 className="overflow-hidden text-[20px] font-bold leading-tight text-gray-500 [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2]">
                           {section.title}
                         </h3>
-                        {section.description && (
-                          <p className="mt-1 overflow-hidden text-xs leading-snug text-gray-500 [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2]">
-                            {section.description}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                    <div className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-[28px] bg-white/35 backdrop-blur-[1px]">
-                      <div className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-gray-100/90 shadow-sm">
-                        <Lock className="h-5 w-5 text-gray-500" />
+                        <Pill tone="neutral" className="mt-1.5">
+                          <Lock className="h-3 w-3" />
+                          {index > 0
+                            ? `Finish "${sections[index - 1].title}" to unlock`
+                            : "Locked"}
+                        </Pill>
                       </div>
                     </div>
                   </div>
@@ -305,7 +305,7 @@ export default function AreaLearningPathPage({
                   <Link
                     href={`/learn/sections/${section.id}`}
                     className={cn(
-                      "block min-h-[116px] rounded-[28px] p-4 shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.995]",
+                      "block min-h-[116px] rounded-3xl p-4 shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.995]",
                       status === "active"
                         ? "bg-primary-50/20 border-2 border-primary-500 shadow-sm"
                         : status === "completed"

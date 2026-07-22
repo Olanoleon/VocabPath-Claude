@@ -1,23 +1,46 @@
 @import "tailwindcss";
 
 @theme {
-  /* Palette aligned to provided redesign mockups */
-  --color-primary-50: #eef6ff;
-  --color-primary-100: #d9ebff;
-  --color-primary-200: #bddfff;
-  --color-primary-300: #91caff;
-  --color-primary-400: #58abfa;
-  --color-primary-500: #258cf4;
-  --color-primary-600: #258cf4;
-  --color-primary-700: #1f77d1;
-  --color-primary-800: #185ea8;
-  --color-primary-900: #12467d;
+  /* v2 palette: emerald "growth" primary + gold gamification accent,
+     replacing the single generic blue ramp from v1. */
+  --color-primary-50: #eaf3ee;
+  --color-primary-100: #d3e7dc;
+  --color-primary-200: #a9cfbb;
+  --color-primary-300: #7fb79a;
+  --color-primary-400: #4b9b78;
+  --color-primary-500: #1f7a5a;
+  --color-primary-600: #146150;
+  --color-primary-700: #0e4a3d;
+  --color-primary-800: #0b3a30;
+  --color-primary-900: #082922;
+
+  /* Gold: reserved for gamification (XP, streaks, badges), not general UI accents. */
+  --color-gold-50: #fbf3e0;
+  --color-gold-100: #f6e9cc;
+  --color-gold-200: #edd39a;
+  --color-gold-500: #ad7a1e;
+  --color-gold-600: #8a6118;
+  --color-gold-700: #7a5510;
+
   --color-success-500: #22c55e;
   --color-success-600: #16a34a;
-  --color-warning-500: #f59e0b;
-  --color-danger-500: #ef4444;
-  --color-danger-600: #dc2626;
+  --color-warning-500: #ad7a1e;
+  --color-danger-500: #be4f3b;
+  --color-danger-600: #a03f2d;
+
+  /* Warm-neutral paper background, replacing cool gray-50/100. Text grays
+     (gray-400/500/700/900) are left as Tailwind defaults on purpose. */
+  --color-gray-50: #f5f7f2;
+  --color-gray-100: #e9ede4;
+
+  /* Consolidated radius scale: replaces the mixed rounded-[24px]/[28px]/[30px]
+     arbitrary values used inconsistently across v1. */
+  --radius-xl: 14px;
+  --radius-2xl: 18px;
+  --radius-3xl: 24px;
+
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-lora), ui-serif, Georgia, serif;
 }
 
 /* Custom scrollbar for mobile feel */

@@ -161,7 +161,7 @@ export default function SectionDetailPage({
         : "Available",
       extraPill:
         testStatus === "pass"
-          ? "bg-[#DCFCE7] text-[#166534] border-[#BBF7D0]"
+          ? "bg-success-500/15 text-success-600 border-success-500/30"
           : testStatus === "failed"
             ? "bg-red-50 text-red-700 border-red-200"
             : "bg-yellow-50 text-yellow-700 border-yellow-200",
@@ -173,7 +173,7 @@ export default function SectionDetailPage({
             : "bg-yellow-300",
       cardTint:
         testStatus === "pass"
-          ? "bg-[#ECFDF3] border-[#BBF7D0]"
+          ? "bg-success-500/10 border-success-500/25"
           : testStatus === "failed"
             ? "bg-red-50/70 border-red-200"
             : "bg-yellow-50/80 border-yellow-200",
@@ -191,7 +191,7 @@ export default function SectionDetailPage({
             : "text-success-700",
       statusIdle:
         testStatus === "pass"
-          ? "bg-[#DCFCE7] text-[#166534]"
+          ? "bg-success-500/15 text-success-600"
           : testStatus === "failed"
             ? "bg-red-100 text-red-800"
             : "bg-yellow-100 text-yellow-800",
@@ -208,10 +208,10 @@ export default function SectionDetailPage({
             ? "Failed"
             : "Pending",
       keepAccentWhenCompleted: true,
-      completedIconBg: "bg-[#DCFCE7]",
-      completedIconText: "text-[#15803D]",
-      completedAction: "bg-[#BBF7D0] text-[#166534] hover:bg-[#86EFAC]",
-      completedStatus: "bg-[#DCFCE7] text-[#166534]",
+      completedIconBg: "bg-success-500/15",
+      completedIconText: "text-success-600",
+      completedAction: "bg-success-500/20 text-success-600 hover:bg-success-500/30",
+      completedStatus: "bg-success-500/15 text-success-600",
     },
   ];
 
@@ -278,7 +278,7 @@ export default function SectionDetailPage({
               showInfoTooltip
                 ? "bg-primary-100 text-primary-700 ring-2 ring-primary-200"
                 : highlightInfoIcon
-                  ? "animate-pulse bg-primary-50 text-primary-600 ring-1 ring-primary-200 shadow-[0_0_0_3px_rgba(59,130,246,0.12)]"
+                  ? "animate-pulse bg-primary-50 text-primary-600 ring-1 ring-primary-200 shadow-[0_0_0_3px_rgba(20,97,80,0.16)]"
                 : "text-gray-400 hover:bg-gray-100 hover:text-gray-600"
             )}
           >
@@ -307,7 +307,7 @@ export default function SectionDetailPage({
 
       <div className="space-y-4 px-4 py-6">
         {/* Progress */}
-        <div className="rounded-[28px] border border-gray-100 bg-white p-4 shadow-sm">
+        <div className="rounded-3xl border border-gray-100 bg-white p-4 shadow-sm">
           <p className="text-xs font-semibold uppercase tracking-wider text-primary-600">
             Unit Progress
           </p>
@@ -333,7 +333,7 @@ export default function SectionDetailPage({
               <div
                 key={mod.label}
                 className={cn(
-                  "rounded-[28px] border p-4 shadow-sm transition-all hover:shadow-md",
+                  "rounded-3xl border p-4 shadow-sm transition-all hover:shadow-md",
                   isTestCard
                     ? mod.cardTint
                     : "border-slate-100 bg-white hover:border-primary-200"

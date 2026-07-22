@@ -110,7 +110,7 @@ export default function LearningAreasPage() {
           <Link
             key={area.id}
             href={`/learn/areas/${area.id}`}
-            className={`block rounded-[28px] border bg-white p-4 shadow-sm transition-all ${
+            className={`block rounded-3xl border bg-white p-4 shadow-sm transition-all ${
               area.isHot
                 ? "border-orange-300 ring-1 ring-orange-200 hover:border-orange-400 hover:shadow-md"
                 : "border-slate-100 hover:border-primary-200 hover:shadow-md"
@@ -175,7 +175,7 @@ export default function LearningAreasPage() {
       </div>
 
       {areas.length === 0 && (
-        <div className="rounded-[28px] border border-dashed border-gray-200 py-16 text-center">
+        <div className="rounded-3xl border border-dashed border-gray-200 py-16 text-center">
           <BookOpen className="w-12 h-12 text-gray-300 mx-auto mb-3" />
           <p className="text-gray-500">
             No areas available yet. Please check back later!

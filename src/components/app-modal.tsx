@@ -42,7 +42,7 @@ export function AppModal({
       />
       <div
         className={cn(
-          "relative w-full rounded-[30px] border border-slate-200/80 bg-white/98 p-6 shadow-2xl shadow-slate-900/15 animate-scale-in",
+          "relative w-full rounded-3xl border border-slate-200/80 bg-white/98 p-6 shadow-2xl shadow-slate-900/15 animate-scale-in",
           maxWidthClassName
         )}
         role="dialog"

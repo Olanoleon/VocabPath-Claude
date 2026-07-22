@@ -477,7 +477,7 @@ export default function TestPage({
               unlock the next section.
             </p>
 
-            <div className="mt-6 rounded-[24px] bg-gray-50 p-4 text-sm text-gray-600">
+            <div className="mt-6 rounded-3xl bg-gray-50 p-4 text-sm text-gray-600">
               <div className="flex items-center justify-between py-1">
                 <span>Questions</span>
                 <span className="font-bold">{questions.length}</span>
@@ -586,7 +586,7 @@ export default function TestPage({
 
       {/* Question */}
       <div className="flex-1 px-4 py-6" key={currentIndex}>
-        <div className="animate-slide-in rounded-[28px] border border-gray-100 bg-white p-4 shadow-sm">
+        <div className="animate-slide-in rounded-3xl border border-gray-100 bg-white p-4 shadow-sm">
           <span className="inline-block bg-primary-50 text-primary-600 text-xs font-medium px-2.5 py-1 rounded-full mb-4 capitalize">
             {currentQuestion.type.replace("_", " ")}
           </span>

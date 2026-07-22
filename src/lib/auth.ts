@@ -13,6 +13,10 @@ export interface SessionData {
   loginChallengeToken?: string;
   loginChallengeUserId?: string;
   loginChallengeExpiresAt?: number;
+  // Whether the password factor was already checked for this challenge —
+  // false for passwordless (learner) accounts, which still need an OTP
+  // step before a role selection can turn into a session.
+  loginChallengePasswordVerified?: boolean;
   isLoggedIn: boolean;
 }
 

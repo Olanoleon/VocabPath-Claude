@@ -10,6 +10,7 @@ import {
 import { sendVerificationCode } from "@/lib/email";
 import { prisma } from "@/lib/db";
 import { getDev2faBypassCode } from "@/lib/dev-2fa-bypass";
+import { isAdminRole } from "@/lib/roles";
 
 function isMissingEmailColumnError(error: unknown): boolean {
   if (!error || typeof error !== "object") return false;
@@ -44,7 +45,7 @@ export async function POST(request: NextRequest) {
 
     // ── Resend code ────────────────────────────────────────────────────
     if (resend) {
-      const pending = getPendingVerification(userId);
+      const pending = await getPendingVerification(userId);
       if (!pending) {
         return NextResponse.json(
           { error: "Verification expired. Sign in again." },
@@ -54,12 +55,7 @@ export async function POST(request: NextRequest) {
 
       const user = await prisma.user.findUnique({
         where: { id: pending.userId },
-        select: {
-          id: true,
-          username: true,
-          email: true,
-          displayName: true,
-        },
+        select: { id: true, email: true },
       });
 
       if (!user) {
@@ -68,24 +64,26 @@ export async function POST(request: NextRequest) {
           { status: 400 }
         );
       }
-      const newCode = createVerificationCode(
+      const newCode = await createVerificationCode(
         user.id,
-        user.username,
-        user.displayName,
         pending.role,
-        pending.organizationId || null
+        pending.organizationId
       );
 
       if (!bypassCode) {
         const recipientEmail = (user.email || "").trim();
         if (!recipientEmail) {
           return NextResponse.json(
-            { error: "Org admin account needs a valid email for verification." },
+            { error: "This account needs a valid email for verification." },
             { status: 400 }
           );
         }
         try {
-          await sendVerificationCode(newCode, recipientEmail || undefined);
+          await sendVerificationCode(
+            newCode,
+            recipientEmail,
+            isAdminRole(pending.role) ? "admin" : "learner"
+          );
         } catch {
           return NextResponse.json(
             { error: "Failed to send verification email" },
@@ -105,9 +103,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    let result = verifyCode(userId, code);
+    let result = await verifyCode(userId, code);
     if (!result && bypassCode && code === bypassCode) {
-      result = consumePendingVerification(userId);
+      result = await consumePendingVerification(userId);
     }
     if (!result) {
       return NextResponse.json(
@@ -116,19 +114,27 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const user = await prisma.user.findUnique({
+      where: { id: result.userId },
+      select: { id: true, username: true, displayName: true },
+    });
+    if (!user) {
+      return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+    }
+
     // Code is valid — create privileged session
     const response = NextResponse.json({
       success: true,
       role: result.role,
-      displayName: result.displayName,
+      displayName: user.displayName,
     });
 
     const session = await getIronSession<SessionData>(request, response, sessionOptions);
-    session.userId = result.userId;
-    session.username = result.username;
+    session.userId = user.id;
+    session.username = user.username;
     session.role = result.role;
     session.activeRole = result.role;
-    session.displayName = result.displayName;
+    session.displayName = user.displayName;
     session.organizationId = result.organizationId || null;
     session.loginChallengeToken = undefined;
     session.loginChallengeUserId = undefined;

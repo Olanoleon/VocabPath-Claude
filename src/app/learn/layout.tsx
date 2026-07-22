@@ -3,21 +3,24 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BookOpen, BarChart3, User, LogOut } from "lucide-react";
+import { BookOpen, BarChart3, Trophy, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navItems = [
   { href: "/learn", label: "Learning", icon: BookOpen },
   { href: "/learn/stats", label: "Stats", icon: BarChart3 },
+  { href: "/learn/achievements", label: "Achieve", icon: Trophy },
   { href: "/learn/profile", label: "Profile", icon: User },
 ];
+
+const NAV_ROUTES = navItems.map((item) => item.href);
 
 export default function LearnLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
 
   // Don't show nav on section detail/module pages
-  const showNav = pathname === "/learn" || pathname === "/learn/stats" || pathname === "/learn/profile";
+  const showNav = NAV_ROUTES.includes(pathname);
 
   // Check access on every navigation (skip for /learn/blocked itself)
   useEffect(() => {
@@ -32,12 +35,6 @@ export default function LearnLayout({ children }: { children: React.ReactNode })
       })
       .catch(() => {});
   }, [pathname, router]);
-
-  async function handleLogout() {
-    await fetch("/api/auth/logout", { method: "POST" });
-    router.push("/login");
-    router.refresh();
-  }
 
   return (
     <div className="min-h-screen bg-white">
@@ -69,13 +66,6 @@ export default function LearnLayout({ children }: { children: React.ReactNode })
                 </Link>
               );
             })}
-            <button
-              onClick={handleLogout}
-              className="flex flex-1 flex-col items-center py-1.5 text-[10px] font-semibold uppercase tracking-wider text-gray-400 transition-colors hover:text-gray-600"
-            >
-              <LogOut className="mb-1 h-[18px] w-[18px]" />
-              Logout
-            </button>
           </div>
         </nav>
       )}

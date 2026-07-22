@@ -33,9 +33,9 @@ export async function POST(request: NextRequest) {
     const { email, password } = await request.json();
     const normalizedEmail = normalizeEmail(email);
 
-    if (!normalizedEmail || !password) {
+    if (!normalizedEmail) {
       return NextResponse.json(
-        { error: "E-mail and password are required" },
+        { error: "E-mail is required" },
         { status: 400 }
       );
     }
@@ -60,12 +60,21 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const isValid = await bcrypt.compare(password, user.passwordHash);
-    if (!isValid) {
-      return NextResponse.json(
-        { error: "Invalid e-mail or password" },
-        { status: 401 }
-      );
+    // Learners are passwordless (email OTP only); admin roles keep a
+    // password as the first factor, ahead of the existing 2FA code step.
+    const requiresPassword = Boolean(user.passwordHash);
+
+    if (requiresPassword) {
+      if (!password) {
+        return NextResponse.json({ requirePassword: true });
+      }
+      const isValid = await bcrypt.compare(password, user.passwordHash!);
+      if (!isValid) {
+        return NextResponse.json(
+          { error: "Invalid e-mail or password" },
+          { status: 401 }
+        );
+      }
     }
 
     const memberships = await getUserMemberships(user.id);
@@ -98,23 +107,19 @@ export async function POST(request: NextRequest) {
       session.loginChallengeToken = challengeToken;
       session.loginChallengeUserId = user.id;
       session.loginChallengeExpiresAt = challengeExpiresAt;
+      session.loginChallengePasswordVerified = requiresPassword;
       await session.save();
       return response;
     }
 
     const selected = effectiveMemberships[0];
+    const recipientEmail = (user.email || "").trim();
+
     if (isAdminRole(selected.role)) {
-      const recipientEmail = (user.email || "").trim();
-      const code = createVerificationCode(
-        user.id,
-        user.username,
-        user.displayName,
-        selected.role,
-        selected.organizationId
-      );
+      const code = await createVerificationCode(user.id, selected.role, selected.organizationId);
 
       try {
-        await sendVerificationCode(code, recipientEmail);
+        await sendVerificationCode(code, recipientEmail, "admin");
       } catch {
         return NextResponse.json(
           { error: "Failed to send verification email. Try again." },
@@ -128,7 +133,27 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    // ── Learner: log in immediately ────────────────────────────────────
+    if (!requiresPassword) {
+      // ── Learner, passwordless: send a sign-in code instead of a session ──
+      const code = await createVerificationCode(user.id, selected.role, selected.organizationId);
+
+      try {
+        await sendVerificationCode(code, recipientEmail, "learner");
+      } catch {
+        return NextResponse.json(
+          { error: "Failed to send sign-in email. Try again." },
+          { status: 500 }
+        );
+      }
+
+      return NextResponse.json({
+        requireVerification: true,
+        userId: user.id,
+        role: selected.role,
+      });
+    }
+
+    // ── Legacy learner account that still has a password: log in immediately ──
     const response = NextResponse.json({
       success: true,
       role: selected.role,

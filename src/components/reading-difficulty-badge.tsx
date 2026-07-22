@@ -16,9 +16,9 @@ const LABELS: Record<ReadingDifficulty, string> = {
 };
 
 const STYLES: Record<ReadingDifficulty, string> = {
-  easy: "bg-[#ECFDF3] text-[#166534] border-[#BBF7D0]",
-  medium: "bg-[#FFFBEB] text-[#9A3412] border-[#FDE68A]",
-  advanced: "bg-[#EFF6FF] text-[#1E40AF] border-[#BFDBFE]",
+  easy: "bg-success-500/15 text-success-600 border-success-500/30",
+  medium: "bg-gold-100 text-gold-700 border-gold-200",
+  advanced: "bg-primary-50 text-primary-700 border-primary-200",
 };
 
 function normalizeDifficulty(value?: string | null): ReadingDifficulty {
