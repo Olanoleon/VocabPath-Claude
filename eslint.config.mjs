@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Generated Prisma client — not committed (see .gitignore), but present
+    // on disk after `prisma generate` and shouldn't be linted as app source.
+    "src/generated/**",
   ]),
 ]);
 
