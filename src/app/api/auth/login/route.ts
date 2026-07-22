@@ -7,6 +7,7 @@ import { createVerificationCode } from "@/lib/verification";
 import { sendVerificationCode } from "@/lib/email";
 import { isAdminRole, normalizeEmail } from "@/lib/roles";
 import { getUserMemberships } from "@/lib/user-memberships";
+import { getDev2faBypassCode } from "@/lib/dev-2fa-bypass";
 import crypto from "crypto";
 
 function isMissingEmailColumnError(error: unknown): boolean {
@@ -114,17 +115,20 @@ export async function POST(request: NextRequest) {
 
     const selected = effectiveMemberships[0];
     const recipientEmail = (user.email || "").trim();
+    const bypassCode = getDev2faBypassCode();
 
     if (isAdminRole(selected.role)) {
       const code = await createVerificationCode(user.id, selected.role, selected.organizationId);
 
-      try {
-        await sendVerificationCode(code, recipientEmail, "admin");
-      } catch {
-        return NextResponse.json(
-          { error: "Failed to send verification email. Try again." },
-          { status: 500 }
-        );
+      if (!bypassCode) {
+        try {
+          await sendVerificationCode(code, recipientEmail, "admin");
+        } catch {
+          return NextResponse.json(
+            { error: "Failed to send verification email. Try again." },
+            { status: 500 }
+          );
+        }
       }
 
       return NextResponse.json({
@@ -137,13 +141,15 @@ export async function POST(request: NextRequest) {
       // ── Learner, passwordless: send a sign-in code instead of a session ──
       const code = await createVerificationCode(user.id, selected.role, selected.organizationId);
 
-      try {
-        await sendVerificationCode(code, recipientEmail, "learner");
-      } catch {
-        return NextResponse.json(
-          { error: "Failed to send sign-in email. Try again." },
-          { status: 500 }
-        );
+      if (!bypassCode) {
+        try {
+          await sendVerificationCode(code, recipientEmail, "learner");
+        } catch {
+          return NextResponse.json(
+            { error: "Failed to send sign-in email. Try again." },
+            { status: 500 }
+          );
+        }
       }
 
       return NextResponse.json({
